@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:neurobridge/core/router/app_router.dart';
 import 'package:neurobridge/core/theme/app_theme.dart';
+import 'package:neurobridge/posthog/posthog.dart';
 
 final GoRouter _appRouter = buildAppRouter();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await setupPostHog();
   await initializeDateFormatting('id_ID');
   runApp(const ProviderScope(child: NeuroBridgeApp()));
 }

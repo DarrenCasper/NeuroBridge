@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neurobridge/core/theme/app_colors.dart';
@@ -7,6 +9,7 @@ import 'package:neurobridge/core/widgets/nb_button.dart';
 import 'package:neurobridge/features/emotion_cards/data/emotion_card_providers.dart';
 import 'package:neurobridge/features/emotion_cards/domain/emotion_card.dart';
 import 'package:neurobridge/features/emotion_cards/widgets/emoji_picker_grid.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 const Uuid _uuid = Uuid();
@@ -52,6 +55,12 @@ class _AddEmotionCardSheetState extends ConsumerState<_AddEmotionCardSheet> {
     );
     await ref.read(emotionCardRepositoryProvider).addCard(card);
     ref.invalidate(emotionCardsProvider);
+    unawaited(
+      Posthog().capture(
+        eventName: 'emotion_card_created',
+        properties: {'emotion_kind': card.kind.name},
+      ),
+    );
     if (!mounted) return;
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(

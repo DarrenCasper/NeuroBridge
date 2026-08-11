@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:neurobridge/core/theme/app_colors.dart';
 import 'package:neurobridge/core/theme/app_spacing.dart';
@@ -5,6 +7,7 @@ import 'package:neurobridge/core/theme/app_typography.dart';
 import 'package:neurobridge/core/utils/haptics.dart';
 import 'package:neurobridge/core/widgets/nb_button.dart';
 import 'package:neurobridge/core/widgets/nb_card.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 
 class _Suggestion {
   const _Suggestion({
@@ -111,6 +114,11 @@ class _QualityTimeCardState extends State<QualityTimeCard> {
                     variant: NbButtonVariant.secondary,
                     onPressed: () {
                       Haptics.confirm();
+                      unawaited(
+                        Posthog().capture(
+                          eventName: 'quality_time_activity_completed',
+                        ),
+                      );
                       setState(() => _state = _CardState.done);
                     },
                   ),
@@ -122,7 +130,14 @@ class _QualityTimeCardState extends State<QualityTimeCard> {
             button: true,
             label: 'Tutup pengingat',
             child: IconButton(
-              onPressed: () => setState(() => _state = _CardState.dismissed),
+              onPressed: () {
+                unawaited(
+                  Posthog().capture(
+                    eventName: 'quality_time_suggestion_dismissed',
+                  ),
+                );
+                setState(() => _state = _CardState.dismissed);
+              },
               icon: const Icon(Icons.close_rounded),
               color: colors.slate,
               iconSize: 20,
