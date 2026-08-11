@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neurobridge/core/theme/app_colors.dart';
@@ -5,6 +7,7 @@ import 'package:neurobridge/core/theme/app_spacing.dart';
 import 'package:neurobridge/core/theme/app_typography.dart';
 import 'package:neurobridge/features/child_profile/data/child_profile_providers.dart';
 import 'package:neurobridge/features/child_profile/domain/child_profile.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 
 /// Bottom sheet listing every child profile so a caregiver can switch which
 /// child's data the rest of the app reads.
@@ -48,6 +51,13 @@ class _ProfileSwitcherSheet extends ConsumerWidget {
                       child: child,
                       selected: child.id == selectedId,
                       onTap: () {
+                        if (child.id != selectedId) {
+                          unawaited(
+                            Posthog().capture(
+                              eventName: 'child_profile_switched',
+                            ),
+                          );
+                        }
                         ref
                             .read(selectedChildIdProvider.notifier)
                             .selectChild(child.id);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,7 @@ import 'package:neurobridge/features/emotion_cards/domain/emotion_card.dart';
 import 'package:neurobridge/features/journal/data/journal_providers.dart';
 import 'package:neurobridge/features/journal/domain/journal_context_tags.dart';
 import 'package:neurobridge/features/journal/domain/journal_entry.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 const Uuid _uuid = Uuid();
@@ -81,6 +84,16 @@ class _EmotionCardDetailSheetState
 
     await ref.read(journalRepositoryProvider).addEntry(entry);
     ref.invalidate(journalEntriesProvider(childId));
+    unawaited(
+      Posthog().capture(
+        eventName: 'emotion_logged',
+        properties: {
+          'emotion_kind': entry.kind.name,
+          'context_tag_count': entry.contextTags.length,
+          'has_note': note.isNotEmpty,
+        },
+      ),
+    );
 
     if (!mounted) return;
     Navigator.of(context).pop();
