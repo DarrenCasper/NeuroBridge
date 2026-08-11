@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:neurobridge/core/router/routes.dart';
 import 'package:neurobridge/core/theme/app_colors.dart';
 import 'package:neurobridge/core/theme/app_spacing.dart';
 import 'package:neurobridge/core/theme/app_typography.dart';
@@ -10,9 +14,8 @@ import 'package:neurobridge/core/widgets/nb_empty_state.dart';
 import 'package:neurobridge/features/journal/data/journal_providers.dart';
 import 'package:neurobridge/features/journal/domain/journal_entry.dart';
 
-/// Read view for a single journal entry. Reached by tapping a week-ribbon
-/// capsule or a recent-entry row on Beranda. Editing arrives with the full
-/// Jurnal build.
+/// Read view for a single journal entry, with an edit action that opens
+/// the same form used to create entries, prefilled.
 class JournalEntryDetailScreen extends ConsumerWidget {
   const JournalEntryDetailScreen({required this.entryId, super.key});
 
@@ -21,9 +24,22 @@ class JournalEntryDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entryAsync = ref.watch(journalEntryProvider(entryId));
+    final entry = entryAsync.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Entri jurnal')),
+      appBar: AppBar(
+        title: const Text('Entri jurnal'),
+        actions: [
+          if (entry != null)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Edit entri',
+              onPressed: () {
+                unawaited(context.push(Routes.journalNew, extra: entry));
+              },
+            ),
+        ],
+      ),
       body: entryAsync.when(
         data: (entry) {
           if (entry == null) {
@@ -154,7 +170,10 @@ class _EntryDetailBody extends StatelessWidget {
               CircleAvatar(
                 backgroundColor: colors.irisWash,
                 radius: 18,
-                child: Text(entry.authorRole.label[0]),
+                child: Text(
+                  entry.authorRole.emoji,
+                  style: const TextStyle(fontSize: 16),
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

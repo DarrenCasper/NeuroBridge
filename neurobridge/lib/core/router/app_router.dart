@@ -6,7 +6,9 @@ import 'package:neurobridge/dev/tokens_gallery_screen.dart';
 import 'package:neurobridge/features/calm_mode/presentation/calm_mode_screen.dart';
 import 'package:neurobridge/features/emotion_cards/presentation/emotion_cards_screen.dart';
 import 'package:neurobridge/features/home/presentation/home_screen.dart';
+import 'package:neurobridge/features/journal/domain/journal_entry.dart';
 import 'package:neurobridge/features/journal/presentation/journal_entry_detail_screen.dart';
+import 'package:neurobridge/features/journal/presentation/journal_entry_form_screen.dart';
 import 'package:neurobridge/features/journal/presentation/journal_screen.dart';
 import 'package:neurobridge/features/progress/presentation/progress_screen.dart';
 
@@ -32,9 +34,19 @@ GoRouter buildAppRouter() {
         builder: (context, state) => const CalmModeScreen(),
       ),
       GoRoute(
+        path: Routes.journalNew,
+        builder: (context, state) {
+          return JournalEntryFormScreen(
+            existingEntry: state.extra as JournalEntry?,
+          );
+        },
+      ),
+      GoRoute(
         path: Routes.journalDetail,
         builder: (context, state) {
-          return JournalEntryDetailScreen(entryId: state.pathParameters['id']!);
+          return JournalEntryDetailScreen(
+            entryId: state.pathParameters['id']!,
+          );
         },
       ),
       StatefulShellRoute.indexedStack(

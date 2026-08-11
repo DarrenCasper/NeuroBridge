@@ -6,4 +6,6 @@ abstract interface class JournalRepository {
   Future<JournalEntry?> getEntry(String id);
 
   Future<void> addEntry(JournalEntry entry);
+
+  Future<void> updateEntry(JournalEntry entry);
 }

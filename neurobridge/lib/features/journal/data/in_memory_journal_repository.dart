@@ -26,4 +26,11 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<void> addEntry(JournalEntry entry) async {
     _entries.add(entry);
   }
+
+  @override
+  Future<void> updateEntry(JournalEntry entry) async {
+    final index = _entries.indexWhere((e) => e.id == entry.id);
+    if (index == -1) return;
+    _entries[index] = entry;
+  }
 }
