@@ -45,5 +45,10 @@ Future<void> setupPostHog() async {
   config.errorTrackingConfig.capturePlatformDispatcherErrors = true;
   config.errorTrackingConfig.inAppIncludes.add('package:neurobridge');
 
+  // Default masking (maskAllTexts / maskAllImages / maskAllPlatformViews)
+  // stays on — entries here can include a child's name, diagnosis notes,
+  // and behavioral detail, so replay must never show raw text or images.
+  config.sessionReplay = true;
+
   await Posthog().setup(config);
 }

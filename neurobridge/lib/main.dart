@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:neurobridge/core/router/app_router.dart';
 import 'package:neurobridge/core/theme/app_theme.dart';
 import 'package:neurobridge/posthog/posthog.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 
 final GoRouter _appRouter = buildAppRouter();
 
@@ -20,10 +21,12 @@ class NeuroBridgeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'NeuroBridge',
-      theme: buildAppTheme(),
-      routerConfig: _appRouter,
+    return PostHogWidget(
+      child: MaterialApp.router(
+        title: 'NeuroBridge',
+        theme: buildAppTheme(),
+        routerConfig: _appRouter,
+      ),
     );
   }
 }

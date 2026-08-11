@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import 'package:neurobridge/features/child_profile/domain/caregiver_role.dart';
 import 'package:neurobridge/features/journal/data/journal_providers.dart';
 import 'package:neurobridge/features/journal/domain/journal_context_tags.dart';
 import 'package:neurobridge/features/journal/domain/journal_entry.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 const Uuid _uuid = Uuid();
@@ -124,6 +127,20 @@ class _JournalEntryFormScreenState
       await ref.read(journalRepositoryProvider).addEntry(entry);
     }
     ref.invalidate(journalEntriesProvider(childId));
+    unawaited(
+      Posthog().capture(
+        eventName: 'journal_entry_saved',
+        properties: {
+          'entry_action': _isEditing ? 'updated' : 'created',
+          'emotion_kind': entry.kind.name,
+          'context_tag_count': entry.contextTags.length,
+          'has_trigger': entry.trigger.isNotEmpty,
+          'has_strategy': entry.whatTried.isNotEmpty,
+          'has_effectiveness_rating': entry.effectiveness != null,
+          'has_photo': entry.hasPhoto,
+        },
+      ),
+    );
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

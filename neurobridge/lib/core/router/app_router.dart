@@ -11,6 +11,7 @@ import 'package:neurobridge/features/journal/presentation/journal_entry_detail_s
 import 'package:neurobridge/features/journal/presentation/journal_entry_form_screen.dart';
 import 'package:neurobridge/features/journal/presentation/journal_screen.dart';
 import 'package:neurobridge/features/progress/presentation/progress_screen.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
@@ -24,6 +25,7 @@ GoRouter buildAppRouter() {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: Routes.home,
+    observers: [PosthogObserver()],
     routes: [
       GoRoute(
         path: Routes.devTokens,
